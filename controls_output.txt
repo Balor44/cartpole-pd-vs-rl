@@ -1,0 +1,9 @@
+clean RL, seed 0, noise 0.2: 58.6
+clean RL, seed 0, noise 0.3: 45.3
+clean RL, seed 0, noise 0.4: 32.8
+noisy RL, seed 1, noise 0.2: 475.8
+noisy RL, seed 1, noise 0.3: 315.5
+noisy RL, seed 1, noise 0.4: 199.6
+noisy RL, seed 2, noise 0.2: 330.3
+noisy RL, seed 2, noise 0.3: 263.0
+noisy RL, seed 2, noise 0.4: 149.2
