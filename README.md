@@ -96,6 +96,10 @@ sensors and time, with no bias, drift or dropout.
 
 Code and data: `extension/cps_extension.py`, `extension/results.csv`, `extension/results.txt`. Run with `python3 extension/cps_extension.py` (numpy and matplotlib only).
 
+![Mean score by noise type and sigma](extension/scores_by_noise.svg)
+
+![Safety-shield activation rates](extension/shield_activations.svg)
+
 
 ## Related reading
 - Schulman et al., [Proximal Policy Optimization Algorithms](https://arxiv.org/abs/1707.06347) (2017). The PPO algorithm used for both the clean and noise-trained agents here.
