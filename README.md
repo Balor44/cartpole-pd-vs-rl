@@ -36,7 +36,12 @@ Findings:
 Simulation only, on a simple task. The noise is independent Gaussian noise on every reading, which is simpler than real sensors. PD gains were not tuned, so PD may be understated. Seeds are few (3 for noise trained RL, 1 for the 100,000 step clean control), and averages carry a margin of roughly 10 to 15 points. The hybrid switch point was chosen using one clean agent. The beyond range test used one seed. I did not test noise that changes during an episode, other algorithms, or other tasks.
 
 ## Related reading
-[Add one or two papers you have actually read, and one sentence on how they relate.]
+- Schulman et al., [Proximal Policy Optimization Algorithms](https://arxiv.org/abs/1707.06347) (2017). The PPO algorithm used for both the clean and noise-trained agents here.
+- Tobin et al., [Domain Randomization for Transferring Deep Neural Networks from Simulation to the Real World](https://arxiv.org/abs/1703.06907) (2017). Training across randomized conditions so the real world looks like another variation; my noise-trained agent is a small version of this idea, randomizing sensor-noise strength instead of rendering.
+- Pinto et al., [Robust Adversarial Reinforcement Learning](https://arxiv.org/abs/1703.02702v1) (2017). A stronger robustness route than random noise: train against a learned destabilizing adversary, inspired by H-infinity control. A natural next step beyond Gaussian noise training.
+- Johannink et al., [Residual Reinforcement Learning for Robot Control](https://ar5iv.labs.arxiv.org/html/1812.03201) (2019). Conventional feedback control plus a learned residual, superposed. My hybrid switches between PD and PPO instead of superposing them, which raises the question of whether residual or switching is safer as sensing uncertainty grows.
+
+These papers frame the questions this study only touches empirically: how much robustness comes from training distribution, how much from a classical controller in the loop, and where the crossover sits. I have not reproduced their methods or results.
 
 ## How to run
 python3 -m venv env
