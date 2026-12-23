@@ -1,0 +1,47 @@
+CPS proof extension: non-Gaussian sensor noise, Kalman filter,
+safety shield (clean-room reimplementation; no PPO model loaded,
+no PPO results reported).
+Episodes per cell: 200 (20 seeds x 10), paired initial states.
+All noise types matched to variance sigma^2. Max score 500.
+
+Noise: gaussian
+sigma |                 pd_raw |                  pd_kf |              pd_shield |              pd_oracle
+0.0   |   500.00 +- 0.00 (sem) |   499.12 +- 0.55 (sem) |   499.12 +- 0.55 (sem) |   500.00 +- 0.00 (sem)
+0.05  |   447.59 +- 5.41 (sem) |   443.01 +- 5.93 (sem) |   443.01 +- 5.93 (sem) |   500.00 +- 0.00 (sem)
+0.1   |   376.24 +- 8.24 (sem) |   389.44 +- 7.91 (sem) |   389.44 +- 7.91 (sem) |   500.00 +- 0.00 (sem)
+0.2   |   287.89 +- 8.46 (sem) |   310.35 +- 8.71 (sem) |   310.35 +- 8.71 (sem) |   500.00 +- 0.00 (sem)
+0.3   |   215.04 +- 7.56 (sem) |   253.60 +- 8.24 (sem) |   251.46 +- 8.18 (sem) |   500.00 +- 0.00 (sem)
+0.4   |   142.21 +- 6.04 (sem) |   212.96 +- 7.51 (sem) |   187.37 +- 7.02 (sem) |   500.00 +- 0.00 (sem)
+
+Noise: laplace
+sigma |                 pd_raw |                  pd_kf |              pd_shield |              pd_oracle
+0.0   |   500.00 +- 0.00 (sem) |   499.12 +- 0.55 (sem) |   499.12 +- 0.55 (sem) |   500.00 +- 0.00 (sem)
+0.05  |   438.32 +- 5.78 (sem) |   449.75 +- 5.44 (sem) |   449.75 +- 5.44 (sem) |   500.00 +- 0.00 (sem)
+0.1   |   386.80 +- 7.59 (sem) |   396.76 +- 7.57 (sem) |   396.76 +- 7.57 (sem) |   500.00 +- 0.00 (sem)
+0.2   |   296.37 +- 8.47 (sem) |   312.17 +- 8.63 (sem) |   314.13 +- 8.63 (sem) |   500.00 +- 0.00 (sem)
+0.3   |   237.52 +- 7.88 (sem) |   265.23 +- 8.58 (sem) |   271.62 +- 8.99 (sem) |   500.00 +- 0.00 (sem)
+0.4   |   165.39 +- 6.62 (sem) |   222.36 +- 8.17 (sem) |   207.02 +- 7.80 (sem) |   500.00 +- 0.00 (sem)
+
+Noise: student_t
+sigma |                 pd_raw |                  pd_kf |              pd_shield |              pd_oracle
+0.0   |   500.00 +- 0.00 (sem) |   499.12 +- 0.55 (sem) |   499.12 +- 0.55 (sem) |   500.00 +- 0.00 (sem)
+0.05  |   448.49 +- 5.69 (sem) |   449.98 +- 5.46 (sem) |   450.68 +- 5.45 (sem) |   500.00 +- 0.00 (sem)
+0.1   |   398.12 +- 7.49 (sem) |   397.40 +- 7.90 (sem) |   402.84 +- 7.73 (sem) |   500.00 +- 0.00 (sem)
+0.2   |   310.71 +- 8.18 (sem) |   332.52 +- 9.03 (sem) |   337.04 +- 9.10 (sem) |   500.00 +- 0.00 (sem)
+0.3   |   255.18 +- 7.74 (sem) |   266.74 +- 8.54 (sem) |   276.87 +- 9.06 (sem) |   500.00 +- 0.00 (sem)
+0.4   |   214.24 +- 8.15 (sem) |   241.42 +- 8.99 (sem) |   236.16 +- 8.07 (sem) |   500.00 +- 0.00 (sem)
+
+Noise: outlier
+sigma |                 pd_raw |                  pd_kf |              pd_shield |              pd_oracle
+0.0   |   500.00 +- 0.00 (sem) |   499.12 +- 0.55 (sem) |   499.12 +- 0.55 (sem) |   500.00 +- 0.00 (sem)
+0.05  |   476.85 +- 4.11 (sem) |   470.80 +- 4.49 (sem) |   470.80 +- 4.49 (sem) |   500.00 +- 0.00 (sem)
+0.1   |   429.50 +- 6.66 (sem) |   411.65 +- 7.29 (sem) |   412.27 +- 7.30 (sem) |   500.00 +- 0.00 (sem)
+0.2   |   358.81 +- 7.92 (sem) |   344.82 +- 8.65 (sem) |   362.54 +- 8.44 (sem) |   500.00 +- 0.00 (sem)
+0.3   |   340.16 +- 8.76 (sem) |   288.99 +- 8.66 (sem) |   314.76 +- 8.43 (sem) |   500.00 +- 0.00 (sem)
+0.4   |   294.28 +- 8.52 (sem) |   256.61 +- 8.55 (sem) |   306.65 +- 8.97 (sem) |   500.00 +- 0.00 (sem)
+
+Shield activation rate (fraction of steps where the NIS gate rejected a measurement), pd_shield:
+  gaussian   sigma=0.0: 0.0000, sigma=0.05: 0.0000, sigma=0.1: 0.0000, sigma=0.2: 0.0000, sigma=0.3: 0.0050, sigma=0.4: 0.0552
+  laplace    sigma=0.0: 0.0000, sigma=0.05: 0.0000, sigma=0.1: 0.0000, sigma=0.2: 0.0019, sigma=0.3: 0.0250, sigma=0.4: 0.0867
+  student_t  sigma=0.0: 0.0000, sigma=0.05: 0.0001, sigma=0.1: 0.0012, sigma=0.2: 0.0085, sigma=0.3: 0.0291, sigma=0.4: 0.0646
+  outlier    sigma=0.0: 0.0000, sigma=0.05: 0.0000, sigma=0.1: 0.0001, sigma=0.2: 0.0218, sigma=0.3: 0.0675, sigma=0.4: 0.1113

@@ -35,6 +35,68 @@ Findings:
 ## Limitations
 Simulation only, on a simple task. The noise is independent Gaussian noise on every reading, which is simpler than real sensors. PD gains were not tuned, so PD may be understated. Seeds are few (3 for noise trained RL, 1 for the 100,000 step clean control), and averages carry a margin of roughly 10 to 15 points. The hybrid switch point was chosen using one clean agent. The beyond range test used one seed. I did not test noise that changes during an episode, other algorithms, or other tasks.
 
+## Extension: non-Gaussian noise, Kalman filter, safety shield
+
+Real sensors are rarely Gaussian. I extended the study to Laplace,
+Student-t (df=3) and outlier-contamination noise (10% of readings at
+3x scale, the rest at 1/3 scale), all matched to the same variance
+sigma^2 as the Gaussian case, so only the shape of the noise changes.
+I also added two estimator-based controllers using the same PD law
+(kp 1.0, kd 0.5): PD on a Kalman-filter estimate (two decoupled
+kinematic filters, fixed assumed measurement sigma 0.1, not told the
+true noise level), and PD + Kalman + a safety shield that rejects a
+measurement whose normalised innovation squared exceeds 100 and falls
+back to the filter prediction for that step, with covariance inflation
+and a cap of 3 consecutive rejections so the gate cannot lock out.
+200 paired episodes per cell (20 seeds x 10). Maximum score 500.
+This extension was run on a clean-room reimplementation of the
+CartPole-v1 dynamics; its Gaussian PD scores (376, 288, 215, 142 at
+sigma 0.1-0.4) match the original study (370, 275, 208, 135). No PPO
+model was loaded for this extension, so no PPO numbers are reported
+for the new noise types.
+
+Mean scores at sigma = 0.4 (SEM about 6-9 points):
+
+| Noise | PD raw | PD + Kalman | PD + Kalman + shield |
+|---|---|---|---|
+| Gaussian | 142 | 213 | 187 |
+| Laplace | 165 | 222 | 207 |
+| Student-t | 214 | 241 | 236 |
+| Outlier | 294 | 257 | 307 |
+
+Findings:
+1. The Kalman filter helps a lot under smooth heavy tails: at
+   sigma 0.4 it lifts PD from 142 to 213 (Gaussian), 165 to 222
+   (Laplace) and 214 to 241 (Student-t).
+2. The same filter hurts under outlier contamination (294 raw vs
+   257 filtered at sigma 0.4; 340 vs 289 at sigma 0.3), because a
+   spike that enters the estimate persists for several steps, while
+   raw PD forgets it immediately.
+3. The shield fixes most of that: under outliers at sigma 0.4 it
+   recovers to 307, above both raw PD (294) and the unshielded
+   filter (257), activating on 11.1% of steps. At sigma 0.3 it
+   recovers part-way (315 vs 289 filtered, still below 340 raw).
+4. The shield is not free: under Gaussian and Laplace noise at
+   sigma 0.4 it rejects some large but genuine innovations and
+   scores below the unshielded filter (187 vs 213; 207 vs 222).
+   A naive textbook NIS threshold (9.21) was far worse, rejecting
+   32% of steps at Gaussian sigma 0.1 and collapsing control,
+   because the assumed measurement variance understates the true
+   innovation variance at high noise.
+5. At equal variance, outlier noise is the easiest for raw PD
+   (most readings are cleaner than Gaussian; only 10% spike), while
+   Gaussian noise is the hardest. Distribution shape matters as
+   much as noise power.
+
+Limitations: simulation only; the shield threshold was tuned on a
+subset of the evaluation seeds, so shield scores carry mild
+tuning-on-test optimism; the filter is kinematic (it ignores the
+known control input and pole dynamics); noise is independent across
+sensors and time, with no bias, drift or dropout.
+
+Code and data: `extension/cps_extension.py`, `extension/results.csv`, `extension/results.txt`. Run with `python3 extension/cps_extension.py` (numpy and matplotlib only).
+
+
 ## Related reading
 - Schulman et al., [Proximal Policy Optimization Algorithms](https://arxiv.org/abs/1707.06347) (2017). The PPO algorithm used for both the clean and noise-trained agents here.
 - Tobin et al., [Domain Randomization for Transferring Deep Neural Networks from Simulation to the Real World](https://arxiv.org/abs/1703.06907) (2017). Training across randomized conditions so the real world looks like another variation; my noise-trained agent is a small version of this idea, randomizing sensor-noise strength instead of rendering.
